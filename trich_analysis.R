@@ -22,6 +22,8 @@ theme_set(theme_light())
 
 # Startup ends here
 
+rm(list = ls())
+
 df_genome_names <- read_csv("../Data/2026-10-19_trich_genotypes.csv")
 df_genome_names
 
@@ -78,7 +80,7 @@ ls_six_taxa <- c(
   "Trichinella pseudospiralis", "Trichinella zimbabwensis", "Trichinella papuae"
 )
 
-ls_families <- c("LTR/Gypsy", "LTR/Pao", "PLE/Naiad")
+ls_families <- c("PLE/Naiad", "LTR/Gypsy", "LTR/Pao", "PLE")
 
 # Keep classified TEs and extract the broad group from labels such as LTR/Gypsy
 df_all_te <- df_all |>
@@ -137,31 +139,47 @@ p_abundance <- ggplot(df_abundance, aes(x = te_group, y = Taxon, fill = percent)
   ) +
   heatmap_style
 
-p_divergence <- ggplot(df_divergence, aes(x = matching_class, y = Taxon, fill = median_div)) +
+p_divergence <- ggplot(df_divergence,
+                       aes(x = matching_class, y = Taxon, fill = median_div)) +
   geom_tile(colour = "grey80", linewidth = 0.3) +
   geom_text(
     data = filter(df_divergence, !is.na(median_div)),
     aes(label = sprintf("%.1f", median_div))
   ) +
-  scale_fill_gradient(low = "white", high = "steelblue", na.value = "grey85") +
+  scale_x_discrete(limits = ls_families) +
+  scale_fill_gradient(
+    low = "white",
+    high = "steelblue",
+    na.value = "grey85"
+  ) +
   labs(
     title = "B. Median divergence",
-    x = "Repeat family", y = NULL, fill = "Divergence from consensus (%)"
+    x = "Repeat classification",
+    y = NULL,
+    fill = "Divergence from consensus (%)"
   ) +
   heatmap_style
 
-p_combined <- patchwork::wrap_plots(
+# Combine both heatmaps into one figure
+p_combined <- wrap_plots(
   p_abundance, p_divergence,
-  nrow = 1, widths = c(1.2, 1)
+  nrow = 1,
+  widths = c(1.2, 1)
 )
 
+# Display the combined figure
 p_combined
 
+# Save the combined figure
 dir.create("../output", showWarnings = FALSE)
 
 ggsave(
   "../output/te_abundance_and_divergence.png",
   plot = p_combined,
-  width = 15, height = 8, units = "in", dpi = 300, bg = "white"
+  width = 15,
+  height = 8,
+  units = "in",
+  dpi = 300,
+  bg = "white"
 )
 
