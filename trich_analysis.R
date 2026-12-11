@@ -1,7 +1,7 @@
 ##***************************
 ## BINF 6210 ASSIGNMENT 3 
 ##
-## Kristian Gonzales, William Tao, Yumai Situ & Tomas Fischer
+## Kristian Gonzales, William Tao (hello-WIll), Yumai Situ & Tomas Fischer
 ##
 ## Trichinella Analysis Script
 ##
