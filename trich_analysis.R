@@ -434,3 +434,83 @@ permutest(disp_encap, permutations = 999)
 # WE WANT TO SEE: on-sign p-val (Pr(>F) > 0.05) [it is: P = 0.571] = both groups have similar spread
 
 # Conclusion: Significant result from adonis2 is a true shift/genuine reflection of difference in TE composition rather than unequal scatter! 
+
+### 6- SEQUENCE ALIGNMENT -----
+## Check and see how many are PLE/Naiad vs just PLE's
+df_all |>
+  filter(matching_class %in% "PLE/Naiad") |>
+  count() #2887
+
+df_all |>
+  filter(matching_class %in% "PLE") |>
+  count() #2577
+
+ls_ple = c("PLE", "PLE/Naiad") #Make a list of both PLE's
+
+ls_subset = c("T. nativa", "T. pseudospiralis", "T. spiralis", "T. nelsoni")
+
+
+df_ple <- df_all |> 
+  filter(matching_class %in% ls_ple, Taxon %in% ls_subset)
+
+table(df_ple$repeat_id, df_ple$Taxon)
+
+#Need to select a repeat ID with distribution across all Trich species, but they also cant have too many different sequences, otherwise it will fill up the tree. We also can't filter the sequences too much by length or other factors as that will introduce bias.
+#DF003447907 was selected as it has distribution across all species in the subset, while not having an overwhelming amount of sequences to evaluate and plot.
+
+df_ple |> 
+  filter(repeat_id == "DF003447907") |> 
+  count(Taxon) |> 
+  ggplot(aes(x = Taxon, y = n)) +
+  geom_col()
+
+df_ple_most <- df_ple |> 
+  filter(repeat_id == "DF003447907")
+
+df_ple_most |> 
+  summary(df$qry_width)
+
+hist(df_ple_most$qry_width)
+
+#Wicker et al suggests removing TE's with less than 80 bases to avoid misclassification
+
+df_ple_80 <- df_ple_most |> 
+  filter (qry_width >= 80)
+
+table(df_ple_80$Taxon) #There is a spread of this repeat_id, ranging frmo 22 in T. nativa to 6 in T. spiralis.
+
+
+
+#Convert to DNA Stringset,name them based on the species and which sequence number in this evaluation.
+seqs = DNAStringSet(df_ple_80$nucl_seq)
+names(seqs)=str_c(df_ple_80$Taxon, seq_len(nrow(df_ple_80)), sep = "-")
+view(seqs)
+
+aligned <- AlignSeqs(seqs)
+#BrowseSeqs(aligned)
+aligned_bin <- as.DNAbin(aligned)
+d <- dist.dna(aligned_bin, pairwise.deletion = TRUE,
+              model = "raw")
+
+hc <- hclust(d, method = "average")
+
+tree <- ape::as.phylo(hc)
+
+tree <- hclust(d, method = "average")
+
+phylo_tree <- as.phylo(tree)
+tip_data <- data.frame(
+     label = phylo_tree$tip.label,
+     Taxon = sub("-[0-9]+$", "", phylo_tree$tip.label))
+
+p_tree <- ggtree(phylo_tree) %<+% tip_data +
+  geom_tippoint(aes(color = Taxon), size = 1.5) +
+  geom_tiplab(aes(color = Taxon), size = 2.5) +
+  scale_color_viridis_d(option = "plasma",end = 0.85) +
+  theme_tree() +
+  theme(legend.position = "none") +
+  labs(title = "Phylogenetic tree of one PLE Repeat ID among a subset of Trichinella isolates", subtitle = "Repeat ID:DF003447907") +
+  hexpand(0.1)
+ggsave("../output/figure4_phylo_tree_subset.png")
+
+
