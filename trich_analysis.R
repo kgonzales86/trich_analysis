@@ -54,7 +54,7 @@ ls_all <- df_genome_names$Assembly_Accession |>
 
 # check to see if it matches up
 ls_all
-length(ls_all) #12
+length(ls_all) #11
 names(ls_all)
 
 ###2 - DATA WRANGLING----
