@@ -33,6 +33,7 @@ library(ggtext)
 library(permute)
 library(vegan)
 library(ggrepel)
+library(ggtree)
 
 ######B. Set Theme -------
 # + scale_color/fill_viridis_c/d()
