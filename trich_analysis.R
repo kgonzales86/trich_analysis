@@ -159,7 +159,7 @@ dim(pca_data) #12, 8
 # Genotype order for the 12 isolates in Panel A
 taxon_order <- c(
   "T. spiralis", "T. nativa", "T. britovi",
-  "T. pseudospiralis", "T. murrelli", "T. sp. T6",
+  "T. pseudospiralis", "T. murrelli",
   "T. nelsoni", "T. sp. T8", "T. sp. T9",
   "T. papuae", "T. zimbabwensis", "T. patagoniensis"
 )
