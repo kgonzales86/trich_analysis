@@ -54,7 +54,7 @@ ls_all <- df_genome_names$Assembly_Accession |>
 
 # check to see if it matches up
 ls_all
-length(ls_all) #11
+length(ls_all) #12
 names(ls_all)
 
 ###2 - DATA WRANGLING----
@@ -149,7 +149,7 @@ pca_data <- df_te |>
   
   pivot_wider(names_from = broad_class, values_from = perc_te, values_fill = 0)
 
-# check dimensions -- sanity check for 11 rows (each T species and 2 metadata cols (Taxon, encapsulation) plus however many broad_classes)
+# check dimensions -- sanity check for 12 rows (each T species and 2 metadata cols (Taxon, encapsulation) plus however many broad_classes)
 
 dim(pca_data) #12, 8
 
@@ -160,7 +160,7 @@ dim(pca_data) #12, 8
 # Genotype order for the 12 isolates in Panel A
 taxon_order <- c(
   "T. spiralis", "T. nativa", "T. britovi",
-  "T. pseudospiralis", "T. murrelli",
+  "T. pseudospiralis", "T. murrelli", "T. sp. T6",
   "T. nelsoni", "T. sp. T8", "T. sp. T9",
   "T. papuae", "T. zimbabwensis", "T. patagoniensis"
 )
